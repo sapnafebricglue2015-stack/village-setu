@@ -6,6 +6,6 @@ workflows:
       - name: Generate Android Folder
         script: flutter create . --platforms=android
       - name: Build Android APK
-        script: flutter build apk --release
+        script:  flutter build apk --debug
     artifacts:
       - build/app/outputs/flutter-apk/*.apk
