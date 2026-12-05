@@ -14,7 +14,28 @@ workflows:
           with open(p, "w", encoding="utf-8") as f:
               f.write(s.replace("village_setu", "विलेज सेतु"))
           '
-          python3 -c "from PIL import Image, ImageDraw; img=Image.new('RGBA',(512,512),(230,81,0,255)); d=ImageDraw.Draw(img); d.ellipse([136,80,376,320],fill=(255,241,118,255)); d.rectangle([0,320,512,512],fill=(27,94,32,255)); d.pieslice([80,220,432,440],180,360,fill=(255,152,0,255)); img.save('logo.png')"
+          python3 -c '
+          import zlib, struct
+          w, h = 512, 512
+          rows = []
+          for y in range(h):
+              row = bytearray([0])
+              for x in range(w):
+                  dx, dy = x - 256, y - 200
+                  if y > 330:
+                      row.extend([27, 94, 32, 255])
+                  elif dx*dx + dy*dy < 110*110:
+                      row.extend([255, 241, 118, 255])
+                  else:
+                      row.extend([230, 81, 0, 255])
+              rows.append(bytes(row))
+          raw = b"".join(rows)
+          def chunk(t, d):
+              return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+          with open("logo.png", "wb") as f:
+              f.write(png)
+          '
           flutter pub get
           dart run flutter_launcher_icons
       - name: Build Lightweight Signed Release APK
