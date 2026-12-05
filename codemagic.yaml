@@ -5,7 +5,14 @@ workflows:
     scripts:
       - name: Generate Android Folder
         script: flutter create . --platforms=android
+      - name: Set App Name
+        script: sed -i 's/android:label="village_setu"/android:label="विलेज सेतु"/g' android/app/src/main/AndroidManifest.xml
+      - name: Create Auto Logo & Apply Icon
+        script: |
+          python3 -c "from PIL import Image, ImageDraw; img=Image.new('RGBA',(512,512),(230,81,0,255)); d=ImageDraw.Draw(img); d.ellipse([136,80,376,320],fill=(255,241,118,255)); d.rectangle([0,320,512,512],fill=(27,94,32,255)); d.pieslice([80,220,432,440],180,360,fill=(255,152,0,255)); img.save('logo.png')"
+          flutter pub get
+          dart run flutter_launcher_icons
       - name: Build Android APK
-        script:  flutter build apk --debug
+        script: flutter build apk --debug
     artifacts:
       - build/app/outputs/flutter-apk/*.apk
